@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="x_view_stock_location_form_inherit" model="ir.ui.view">
+        <field name="name">x.stock.location.form.inherit</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <field name="valuation_in_account_id" position="replace">
+                <field name="valuation_in_account_id" domain="[]"/>
+            </field>
+            <field name="valuation_out_account_id" position="replace">
+                <field name="valuation_out_account_id" domain="[]"/>
+            </field>
+        </field>
+    </record>
+    <record id="x_view_company_form_inherit" model="ir.ui.view">
+        <field name="name">x.res.company.form.inherit</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <field name="currency_id" position="attributes">
+                <attribute name="required">True</attribute>
+            </field>
+        </field>
+    </record>
+    <record id="x_view_stock_picking_form_inherit" model="ir.ui.view">
+        <field name="name">x.stock.picking.form.inherit</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="location_id" position="after">
+                <field name="agsi_do_number"/>
+                <field name="order_id"/>
+            </field>
+            <xpath expr="//field[@name='date_done']" position="attributes">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='origin']" position="before">
+                <field name="piciking_type_id_name" invisible="1"/>
+                <field name="accounting_date" string="Accounting Date" attrs="{'invisible': [('piciking_type_id_name', '!=', 'Delivery Orders')], 'required': [('piciking_type_id_name', '=', 'Delivery Orders')]}"/>
+                <field name="accounting_date_po" string="Accounting Date" attrs="{'invisible': [('piciking_type_id_name', '!=', 'Receipts')], 'required': [('piciking_type_id_name', '=', 'Receipts')]}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="x_view_sale_report_pivot_inherit" model="ir.ui.view">
+        <field name="name">x.sale.report.search.inherit</field>
+        <field name="model">sale.report</field>
+        <field name="inherit_id" ref="sale.view_order_product_search"/>
+        <field name="arch" type="xml">
+            <search string="Sales Analysis">
+                <group expand="1" string="Group By">
+                    <filter name="order_type" string="Order Type" context="{'group_by':'order_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="x_view_sale_order_form_inherit" model="ir.ui.view">
+        <field name="name">x.sale.order.form.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="x_studio_agsi_order_id" readonly="0"/>
+                <field name="order_type" required="1"/>
+                <field name="party_customer" required="0"/>
+            </xpath>
+            <field name="payment_term_id" position="after">
+                <field name="x_studio_reconcile_model" invisible="0"/>
+                <field name="journal_id" readonly="1"/>
+            </field>
+            <xpath expr="/form" position="attributes">
+                <attribute name="create">true</attribute>
+                <attribute name="edit">true</attribute>
+                <attribute name="delete">true</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_post_bank_statement" model="ir.actions.server">
+        <field name="name">Post</field>
+        <field name="model_id" ref="account.model_account_bank_statement"/>
+        <field name="binding_model_id" ref="account.model_account_bank_statement"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+            if records:
+                for obj in records:
+                    action = obj.button_post()
+        </field>
+    </record>
+    <record id="action_bank_reconcile_bank_statements" model="ir.actions.server">
+        <field name="name">Reconcile</field>
+        <field name="model_id" ref="account.model_account_bank_statement"/>
+        <field name="binding_model_id" ref="account.model_account_bank_statement"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">
+            if records:
+                action = records.action_bank_reconcile_bank_statements_gsi()
+        </field>
+    </record>
+    <record id="action_button_validate_or_action_bank_statements" model="ir.actions.server">
+        <field name="name">Validate</field>
+        <field name="model_id" ref="account.model_account_bank_statement"/>
+        <field name="binding_model_id" ref="account.model_account_bank_statement"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">
+            if records:
+                for obj in records:
+                    action = obj.button_validate_or_action()
+        </field>
+    </record>
+</odoo>

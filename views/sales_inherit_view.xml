@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="x_sale_order_form_inherit" model="ir.ui.view">
+        <field name="name">x.sale.order.form.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="x_studio_agsi_order_id"/>
+                <field name="order_type"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_list_invoice_tree" model="ir.ui.view">
+        <field name="name">x.list.invoice</field>
+        <field name="model">x.list.invoice</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="partner_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_list_invoice" model="ir.ui.view">
+        <field name="name">x.list.invoice</field>
+        <field name="model">x.list.invoice</field>
+        <field name="arch" type="xml">
+          <form string="List Invoice">
+            <header>
+                <button name="button_generate_invoice" type="object"
+                    string="Generate Invoice" class="oe_highlight"
+                    groups="base.group_user"/>
+            </header>
+            <sheet>
+                <group>
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Detail Invoice">
+                        <field name="list_invoice_line" mode="tree" readonly="0">
+                            <tree editable="bottom">
+                                <field name="invoice_id"/>
+                                <field name="product_id"/>
+                                <field name="name"/>
+                                <field name="account_id"/>
+                            </tree>
+                        </field>
+                    </page>
+                </notebook>
+            </sheet>
+          </form>
+        </field>
+    </record>
+
+    <record id="list_invoice" model="ir.actions.act_window">
+        <field name="name">List Invoice</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">x.list.invoice</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_list_invoice_tree"/>
+        <field name="domain">[]</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            No request for quotation found. Let's create one!
+          </p><p>
+            Requests for quotation are documents that will be sent to your suppliers to request prices for different products you consider buying.
+            Once an agreement has been found with the supplier, they will be confirmed and turned into purchase orders.
+          </p>
+        </field>
+    </record>
+    <menuitem action="list_invoice" id="menu_list_inv"
+        parent="purchase.menu_procurement_management"
+        sequence="3" groups="base.group_user"/>
+</odoo>
